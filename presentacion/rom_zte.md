@@ -180,3 +180,5 @@ python3 armar_logo.py rom_original/logo gato.png logo_gato.img
 - [ ] Guardar otra copia de la ROM en un segundo disco
 
 > "Entender cada comando antes de ejecutarlo."
+
+Código e informe: **github.com/xeland314/zte-blade-a3-lite-rom**
