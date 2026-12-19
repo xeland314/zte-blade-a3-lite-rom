@@ -1,0 +1,11 @@
+# Nunca subir la ROM ni las particiones: contienen el IMEI y la calibración
+*.pac
+*.zip
+*.img
+*.bin
+*.mp4
+fdl/
+rom_*/
+verificacion/
+presentacion/png/
+__pycache__/

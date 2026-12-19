@@ -1,0 +1,182 @@
+---
+theme: light
+colors:
+  bg: "#ffffff"
+  title: "#0048b6"
+  sub: "#3a6fd1"
+  body: "#1a1a1a"
+  bullet: "#0048b6"
+  accent: "#0048b6"
+  num: "#7a8aa8"
+  table-hdr: "#dbe6fa"
+  table-row: "#ffffff"
+  table-alt: "#eef3fc"
+  table-bdr: "#c5d4ef"
+  code-bg: "#f2f5fb"
+  code-txt: "#1a1a1a"
+  code-kw: "#0048b6"
+  code-com: "#6b7a90"
+  code-str: "#1f7a3a"
+  code-sym: "#b3261e"
+font: Liberation Sans
+scale: 1.7
+autosplit: false
+---
+# Extraer y flashear una ROM
+## ZTE Blade A3 Lite · modo download (BROM)
+
+Christopher Alexander Villamarín Pila
+
+*Instituto de Especialidades Técnicas*
+
+19 de diciembre de 2026
+
+---
+# El proyecto
+## Extracción y flasheo de la ROM de un celular
+
+- **Misión:** reparar y restablecer un celular en desuso, guardando antes una copia de seguridad de su sistema
+- **Visión:** alargar la vida de los equipos con herramientas libres y procesos que otros puedan repetir
+
+> "Primero respaldar, después escribir."
+
+---
+# El problema
+## Botón de encendido sin respuesta
+
+- El multímetro no marcó continuidad al presionarlo
+- No había repuesto del flex
+- Se necesita ese botón para entrar en modo download
+- La ROM de internet era de otra región
+
+---
+# Reparación
+## Cables en lugar de botones
+
+- Placa limpiada con limpiaplacas Relife
+- Cables soldados a los contactos
+  - **Negro + blanco:** encendido
+  - **Blanco + verde:** bajar volumen
+  - **Rojo + blanco:** subir volumen
+
+---
+# Modo download
+## El chip responde antes que Android
+
+- Teléfono apagado
+- Unir negro, blanco y verde
+- Conectar el cable USB
+- Pantalla negra y linterna encendida
+
+> "BROM → FDL1 → FDL2 → computadora"
+
+---
+# Obtener FDL1 y FDL2
+## Están dentro del .pac de la ROM descargada
+
+```bash
+unzip ROM.zip -d rom_colombia
+python3 extraer_fdl.py ROM.pac fdl
+grep -A5 '<ID>FDL' fdl/sp9832e_1h10.xml
+```
+
+| Archivo | Para qué sirve |
+| :--- | :--- |
+| `fdl1-sign.bin` | Prepara la RAM · va en `0x5000` |
+| `fdl2-sign.bin` | Lee y escribe · va en `0x9EFFFE00` |
+| `sp9832e_1h10.xml` | Indica esas direcciones |
+
+---
+# Comando de conexión
+## Abrir la consola FDL2
+
+```bash
+sudo ./spd_dump --wait 900 \
+  fdl fdl1-sign.bin 0x5000 \
+  fdl fdl2-sign.bin 0x9EFFFE00 exec
+```
+
+| Parte | Significado |
+| :--- | :--- |
+| `sudo` | Permiso para usar el USB |
+| `--wait 900` | Espera la conexión hasta 900 segundos |
+| fdl archivo dirección | Envía un programa a la memoria RAM |
+| `exec` | Ejecuta FDL2 |
+
+---
+# Extraer la ROM original
+## 37 particiones en unos 32 minutos, solo lectura
+
+| Comando | Qué hace |
+| :--- | :--- |
+| `path .` | Guarda los archivos en la carpeta actual |
+| `blk_size 0x3000` | Transfiere en bloques de 12 288 bytes |
+| `read_parts lista.xml` | Lee las particiones de la lista |
+| `reset` | Reinicia el teléfono |
+
+---
+# Armar el logo
+## La partición guarda varias imágenes BMP
+
+```bash
+python3 armar_logo.py rom_original/logo gato.png logo_gato.img
+```
+
+| Parte | Tamaño | Qué se hizo |
+| :--- | :--- | :--- |
+| Índice de imágenes | 4096 bytes | Sin cambios |
+| Cabecera BMP | 54 bytes | Sin cambios |
+| Paleta de 256 colores | 1024 bytes | Reemplazada |
+| Píxeles (480 × 960) | 460 800 bytes | Reemplazados |
+| Las otras imágenes | El resto | Sin cambios |
+
+---
+# Cambiar el logo
+## La partición logo es independiente
+
+- `w logo` escribe la imagen nueva
+- `r logo` la vuelve a leer
+- Los dos archivos son idénticos
+- Antes se probó con `w fbootlogo`
+
+---
+# Flashear la ROM original
+## w partición archivo
+
+| Partición | Contenido | Tamaño | Velocidad |
+| :--- | :--- | :---: | :---: |
+| `product` | Módulos del producto | 10 MiB | 13,12 MB/s |
+| `vendor` | Controladores | 150 MiB | 13,63 MB/s |
+| `boot` | Núcleo de Android | 35 MiB | 11,02 MB/s |
+| `recovery` | Modo de recuperación | 35 MiB | 10,33 MB/s |
+| `system` | Sistema Android | 1790 MiB | 19,25 MB/s |
+
+---
+# Borrado de fábrica
+## Un mensaje para el recovery
+
+- `w misc misc_reset.img` deja la orden de borrar los datos
+- `reset` reinicia el teléfono
+- El recovery lee la orden y la cumple
+- No se tocan el IMEI, la calibración ni el bootloader
+
+---
+# Resultado
+## Android limpio y funcionando
+
+- Arranca con el logo nuevo
+- Muestra la bienvenida
+- Solo quedan las apps de fábrica
+
+---
+# Conclusiones
+## Y recomendaciones
+
+- [x] Botones reemplazados por cables soldados
+- [x] ROM original extraída y guardada
+- [x] Sistema reescrito y datos borrados
+- [x] Logo de arranque personalizado
+- [ ] Conseguir el flex de repuesto
+- [ ] Guardar otra copia de la ROM en un segundo disco
+
+> "Entender cada comando antes de ejecutarlo."
