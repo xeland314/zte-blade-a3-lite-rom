@@ -89,3 +89,7 @@ No se incluyen la ROM, los FDL ni las particiones extraídas. El firmware es de 
 ## Autor
 
 Christopher Villamarín ([xeland314](https://github.com/xeland314)). Práctica para el Instituto de Especialidades Técnicas, diciembre de 2026.
+
+## Licencia
+
+[MIT](LICENSE). No cubre los logotipos ni las marcas de ZTE, Android y el Instituto de Especialidades Técnicas, que pertenecen a sus dueños.
