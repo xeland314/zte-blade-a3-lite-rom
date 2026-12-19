@@ -41,23 +41,50 @@ Christopher Alexander Villamarín Pila
 > "Primero respaldar, después escribir."
 
 ---
+# Estado inicial
+## El teléfono antes de la práctica
+
+- ZTE Blade A3 Lite, modelo P932F20
+- Procesador Unisoc SC9832E
+- Android 9, parche de octubre de 2019
+- Bootloader bloqueado
+- Antes de empezar se copiaron las fotos
+
+---
 # El problema
 ## Botón de encendido sin respuesta
 
-- El multímetro no marcó continuidad al presionarlo
+- Sin continuidad al presionarlo
 - No había repuesto del flex
-- Se necesita ese botón para entrar en modo download
+- El modo download necesita ese botón
 - La ROM de internet era de otra región
+
+---
+# Desarme y limpieza
+## Acceso a la placa principal
+
+- Se retiraron los tornillos, la tapa intermedia, las cámaras y los conectores
+- La placa se limpió con limpiaplacas en spray y un cepillo suave
 
 ---
 # Reparación
 ## Cables en lugar de botones
 
-- Placa limpiada con limpiaplacas Relife
-- Cables soldados a los contactos
-  - **Negro + blanco:** encendido
-  - **Blanco + verde:** bajar volumen
-  - **Rojo + blanco:** subir volumen
+- Se soldaron a los contactos del botón
+- Se usó flux, pasta de soldar y cautín
+- Después fallaron los de volumen
+- Se añadieron otros dos cables
+
+---
+# Prueba de los cables
+## Unir dos cables equivale a presionar
+
+- **Negro + blanco:** encendido
+- **Blanco + verde:** bajar volumen
+- **Rojo + blanco:** subir volumen
+- **Negro + blanco + verde:** modo download
+
+> "El control de volumen aparece en pantalla."
 
 ---
 # Modo download
@@ -69,6 +96,15 @@ Christopher Alexander Villamarín Pila
 - Pantalla negra y linterna encendida
 
 > "BROM → FDL1 → FDL2 → computadora"
+
+---
+# Descargar la ROM
+## Solo para obtener los FDL
+
+- Descargada de Firmware Panda
+- Es la versión de Colombia
+- Integridad revisada con SHA-256
+- No se instaló en el teléfono
 
 ---
 # Obtener FDL1 y FDL2
@@ -102,6 +138,16 @@ sudo ./spd_dump --wait 900 \
 | `--wait 900` | Espera la conexión hasta 900 segundos |
 | fdl archivo dirección | Envía un programa a la memoria RAM |
 | `exec` | Ejecuta FDL2 |
+
+---
+# Respuesta del teléfono
+## Lo que muestra la terminal
+
+- `CHECK_BAUD`: responde el BROM
+- `EXEC FDL1`: prepara la RAM
+- `EXEC FDL2`: abre la memoria
+- `Read Part Done`: partición leída
+- `target` = `read`: copia completa
 
 ---
 # Extraer la ROM original
@@ -155,18 +201,28 @@ python3 armar_logo.py rom_original/logo gato.png logo_gato.img
 # Borrado de fábrica
 ## Un mensaje para el recovery
 
-- `w misc misc_reset.img` deja la orden de borrar los datos
+- `w misc misc_reset.img`
+- Es la orden de borrar los datos
 - `reset` reinicia el teléfono
-- El recovery lee la orden y la cumple
-- No se tocan el IMEI, la calibración ni el bootloader
+- El recovery lee la orden y borra
+- No se toca el IMEI ni el bootloader
+
+---
+# Primer arranque
+## Android vuelve a empezar de cero
+
+- Arranca con el logo del gato
+- Muestra la pantalla de bienvenida
+- Pide la configuración inicial
 
 ---
 # Resultado
 ## Android limpio y funcionando
 
-- Arranca con el logo nuevo
-- Muestra la bienvenida
+- Sistema original reescrito
 - Solo quedan las apps de fábrica
+- Sin cuentas ni datos anteriores
+- El logo nuevo se conserva
 
 ---
 # Conclusiones
