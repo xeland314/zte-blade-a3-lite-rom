@@ -98,6 +98,38 @@ Christopher Alexander Villamarín Pila
 > "BROM → FDL1 → FDL2 → computadora"
 
 ---
+# Programas necesarios
+## Dependencia: algo que otro programa necesita
+
+| Programa | Para qué sirve |
+| :--- | :--- |
+| Python | Ejecuta los programas `.py` del proyecto |
+| Pillow | Ayuda a Python a trabajar con imágenes |
+| Git | Descarga código desde GitHub |
+| GCC y make | Convierten el código en un programa |
+| libusb | Permite hablar con el teléfono por USB |
+| libxml2 | Lee la lista de particiones |
+| `spd_dump` | Lee y escribe la memoria del teléfono |
+
+---
+# Instalar y compilar
+## Compilar: convertir código en un programa
+
+```bash
+sudo apt install libusb-1.0-0-dev
+git clone https://github.com/TomKing062/spreadtrum_flash.git
+cd spreadtrum_flash
+make
+```
+
+| Orden | Qué hace |
+| :--- | :--- |
+| `sudo apt install` | Instala, como una tienda de aplicaciones |
+| `git clone` | Descarga el código de `spd_dump` |
+| `cd` | Entra en la carpeta |
+| `make` | Crea el programa listo para usar |
+
+---
 # Descargar la ROM
 ## Solo para obtener los FDL
 
